@@ -23,7 +23,9 @@ export MSYS_NO_PATHCONV=1  # stop Git Bash on Windows rewriting /subscriptions/.
 
 REPO="dbechrakis/hotel-booking-cancellation-ml"
 IMAGE="ghcr.io/dbechrakis/hotel-cancellation-api:latest"
-LOCATION="${LOCATION:-westeurope}"
+# Azure for Students allows only some regions (germanywestcentral, spaincentral, italynorth,
+# belgiumcentral, francecentral at the time of writing). westeurope is refused.
+LOCATION="${LOCATION:-germanywestcentral}"
 RESOURCE_GROUP="hotel-api-rg"
 ENVIRONMENT="hotel-api-env"
 APP="hotel-cancellation-api"
