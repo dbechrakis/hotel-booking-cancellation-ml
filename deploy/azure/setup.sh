@@ -45,12 +45,16 @@ az containerapp create --name "$APP" --resource-group "$RESOURCE_GROUP" \
   --min-replicas 0 --max-replicas 1 --cpu 0.25 --memory 0.5Gi -o none
 
 echo "Creating the app registration GitHub Actions signs in as"
+# GitHub's OIDC subject names the owner and repository with their numeric IDs, for example
+# repo:owner@123/name@456:ref:refs/heads/main. Read the IDs from the public API.
+read -r OWNER_ID REPO_ID < <(curl -fsS "https://api.github.com/repos/$REPO" | python -c "import json, sys; d = json.load(sys.stdin); print(d['owner']['id'], d['id'])")
+SUBJECT="repo:${REPO%%/*}@$OWNER_ID/${REPO#*/}@$REPO_ID:ref:refs/heads/main"
 CLIENT_ID=$(az ad app create --display-name "$APP_REGISTRATION" --query appId -o tsv)
 PRINCIPAL_ID=$(az ad sp create --id "$CLIENT_ID" --query id -o tsv)
 az ad app federated-credential create --id "$CLIENT_ID" --parameters "{
   \"name\": \"github-main\",
   \"issuer\": \"https://token.actions.githubusercontent.com\",
-  \"subject\": \"repo:$REPO:ref:refs/heads/main\",
+  \"subject\": \"$SUBJECT\",
   \"audiences\": [\"api://AzureADTokenExchange\"]
 }" -o none
 
