@@ -72,6 +72,10 @@ class ApiTests(unittest.TestCase):
         self.assertIsNone(body["decision"])
         self.assertEqual(body["unseen_categories"], {})
 
+    def test_docs_do_not_quote_a_threshold_the_model_does_not_use(self):
+        schema = self.client.get("/openapi.json").text
+        self.assertNotIn("0.50", schema)  # the served threshold is in /model, not hard-coded text
+
     def test_economics_produce_a_decision(self):
         payload = {
             "booking": EXAMPLE,

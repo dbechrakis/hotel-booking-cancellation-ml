@@ -123,7 +123,7 @@ class Economics(BaseModel):
     intervention_success_rate: float = Field(ge=0, le=1, description="Assumed share of contacted cancellations prevented")
     policy_threshold: float | None = Field(
         default=None, ge=0, le=1,
-        description="Review threshold on the risk score; defaults to the documented 0.50",
+        description="Review threshold on the risk score; defaults to the model threshold reported by /model",
     )
 
 
@@ -154,7 +154,7 @@ class Score(BaseModel):
     risk_score: float = Field(description="Class-weighted logistic score used for ranking and thresholds")
     cancellation_probability: float = Field(description="Isotonic-calibrated probability used for risk bands and economics")
     risk_band: str
-    flagged: bool = Field(description="Risk score is at or above the model's documented 0.50 threshold")
+    flagged: bool = Field(description="Risk score is at or above the model threshold reported by /model")
     unseen_categories: dict[str, str] = Field(
         default_factory=dict,
         description="Categorical values absent from training; they are encoded as all-zero",
@@ -274,7 +274,7 @@ def build_score(
 
 @app.get("/", include_in_schema=False)
 def root() -> RedirectResponse:
-    """Send visitors, and the Hugging Face Space preview, to the interactive docs."""
+    """Send visitors to the interactive docs."""
     return RedirectResponse(url="/docs")
 
 
