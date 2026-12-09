@@ -33,7 +33,8 @@ class DeployAzureTests(unittest.TestCase):
         self.assertEqual(set(re.findall(r"secrets\.(\w+)", WORKFLOW)), {"GITHUB_TOKEN"})
         self.assertNotIn("client-secret", WORKFLOW)
         self.assertIn("api://AzureADTokenExchange", SETUP)
-        self.assertIn('repo:$REPO:ref:refs/heads/main', SETUP)
+        self.assertIn('SUBJECT="repo:${REPO%%/*}@$OWNER_ID/${REPO#*/}@$REPO_ID:ref:refs/heads/main"', SETUP)
+        self.assertIn('\\"subject\\": \\"$SUBJECT\\"', SETUP)
 
     def test_role_is_limited_to_the_resource_group(self):
         scope = re.search(r'--scope "([^"]+)"', SETUP).group(1)
