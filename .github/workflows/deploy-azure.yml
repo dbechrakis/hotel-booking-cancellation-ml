@@ -1,0 +1,81 @@
+# Builds the scoring image, checks it locally, pushes it to ghcr.io, then rolls the Azure
+# Container App to it and checks the live URL serves the committed model.
+# The deploy job is inert until the repository has the AZURE_CLIENT_ID, AZURE_TENANT_ID and
+# AZURE_SUBSCRIPTION_ID variables written by deploy/azure/setup.sh. It signs in with OIDC:
+# there is no Azure secret in the repository.
+name: Deploy to Azure
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'artifacts/**'
+      - 'Dockerfile'
+      - 'requirements-api.txt'
+      - 'pyproject.toml'
+      - 'scripts/smoke_test.py'
+      - 'docs/api-example-booking.json'
+      - '.github/workflows/deploy-azure.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: false
+env:
+  IMAGE: ghcr.io/dbechrakis/hotel-cancellation-api
+  RESOURCE_GROUP: hotel-api-rg
+  APP_NAME: hotel-cancellation-api
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Build
+        run: |
+          MODEL_VERSION=$(python3 -c "import json; print(json.load(open('artifacts/model_metadata.json'))['artifact_sha256'][:12])")
+          docker build -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" \
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" \
+            --label model_version="$MODEL_VERSION" .
+      - name: Check the image before it is published
+        run: |
+          docker run -d --name api -p 8000:8000 "$IMAGE:$GITHUB_SHA"
+          python3 scripts/smoke_test.py http://localhost:8000
+      - name: Container logs
+        if: failure()
+        run: docker logs api || true
+      - name: Push to ghcr.io
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"
+  deploy:
+    needs: image
+    if: ${{ vars.AZURE_CLIENT_ID != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Roll the container app to this image
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          az containerapp update --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" \
+            --image "$IMAGE:$GITHUB_SHA" -o none
+      - name: Check the live service
+        run: |
+          FQDN=$(az containerapp show --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          python3 scripts/smoke_test.py "https://$FQDN" | tee -a "$GITHUB_STEP_SUMMARY"
