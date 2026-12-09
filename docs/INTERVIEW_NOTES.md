@@ -45,6 +45,10 @@ Live results, checked on 2026-12-09 against https://hotel-cancellation-api.orang
 - **Kubernetes or Terraform.** Too much for one container. One az CLI script that runs once is enough and easy to read.
 - **Streamlit Community Cloud for the API.** It hosts the Streamlit app well, but it cannot serve a REST API.
 
+### Monitoring fix: one worker
+
+The image first ran two uvicorn workers. Each worker is its own process with its own drift window, so `/monitoring` showed the window of whichever worker answered. Right after a live score it reported 0 scored bookings. Locally, 5 scores followed by 8 `/monitoring` calls gave counts of 2 and 3, never 5. The image now runs one worker, and the same check gives 5 on every call. One worker also suits 0.25 vCPU. A shared store such as Redis would let several workers share one window, but it adds a service and a cost for no gain at this traffic.
+
 ### Questions an interviewer might ask
 
 1. **How do you know the live service runs the model you validated?**
@@ -60,4 +64,4 @@ Live results, checked on 2026-12-09 against https://hotel-cancellation-api.orang
    Every image is tagged with its commit SHA. Point the Container App at the previous tag with `az containerapp update --image ...:<old-sha>`, or revert the commit and let the workflow redeploy.
 
 5. **What does this deployment not do?**
-   It has no authentication or rate limiting, and it keeps logs only on stdout. It does not measure outcomes, because cancellations are only known after the stay. Recall can only be checked later by joining the score log with outcomes. One more limit: the drift window lives in memory in each of the two uvicorn workers, so `/monitoring` shows the window of whichever worker answers. Right after a live score, `/monitoring` reported 0 scored bookings because another worker answered.
+   It has no authentication or rate limiting, and it keeps logs only on stdout. It does not measure outcomes, because cancellations are only known after the stay. Recall can only be checked later by joining the score log with outcomes. The drift window also lives in process memory, so it is lost on every restart and every scale to zero.
