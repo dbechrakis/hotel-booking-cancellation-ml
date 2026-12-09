@@ -14,7 +14,17 @@ The FastAPI scoring service runs on Azure Container Apps. The pieces are:
 - **Smoke test.** `scripts/smoke_test.py` waits until `/health` reports the hash of the committed model, then scores the sample booking, checks that a booking with `country` gets a 422, and checks that `/monitoring` answers. The same script checks the local container and the live one.
 - **One-time setup.** `deploy/azure/setup.sh` is run by hand once. It creates the resource group, the Container Apps environment, the app, and the identity GitHub Actions uses.
 
-Live results: [TBD] until the first deploy runs. The smoke test output in the workflow summary will produce them.
+Live results, checked on 2026-12-09 against https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io:
+
+- `/health` reports `a854c88febd4`, the hash of the committed artifact.
+- The sample booking gets the same calibrated probability live and locally (0.3733). The risk score differs by 1e-16, which is floating point noise between two machines.
+- A booking with `country` gets `422 extra_forbidden`, and `/monitoring` answers.
+- The deploy workflow went green end to end on its second run.
+
+### What went wrong on the way
+
+- **Region policy.** Azure for Students only allows a few regions. West Europe was refused with `RequestDisallowedByAzure`. I read the allowed list from the subscription's policy assignment and moved to Germany West Central.
+- **OIDC subject format.** The first deploy failed at sign-in with `AADSTS700213: No matching federated identity record`. GitHub now puts the numeric owner and repository IDs in the token subject, for example `repo:dbechrakis@280912195/hotel-booking-cancellation-ml@1326341235:ref:refs/heads/main`. The credential expected the old form without IDs. The log printed the subject GitHub sent, so the fix was to make the credential match it, and the setup script now builds that form from the public API.
 
 ### Why each choice was made
 
@@ -50,4 +60,4 @@ Live results: [TBD] until the first deploy runs. The smoke test output in the wo
    Every image is tagged with its commit SHA. Point the Container App at the previous tag with `az containerapp update --image ...:<old-sha>`, or revert the commit and let the workflow redeploy.
 
 5. **What does this deployment not do?**
-   It has no authentication or rate limiting, and it keeps logs only on stdout. It does not measure outcomes, because cancellations are only known after the stay. Recall can only be checked later by joining the score log with outcomes.
+   It has no authentication or rate limiting, and it keeps logs only on stdout. It does not measure outcomes, because cancellations are only known after the stay. Recall can only be checked later by joining the score log with outcomes. One more limit: the drift window lives in memory in each of the two uvicorn workers, so `/monitoring` shows the window of whichever worker answers. Right after a live score, `/monitoring` reported 0 scored bookings because another worker answered.
