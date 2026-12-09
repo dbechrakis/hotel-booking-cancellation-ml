@@ -6,7 +6,9 @@ An end-to-end machine-learning decision product that ranks hotel booking cancell
 
 **Result:** On 16,835 later bookings, the review threshold flags 45% of bookings and catches 66% of cancellations at 43% precision. Calibrated probabilities have an expected calibration error of 0.025. The deployed model leaves out `country`, which probably carries the outcome (see [Why country was removed](#why-country-was-removed)).
 
-**Stack:** Python · pandas · scikit-learn · SHAP · FastAPI · MLflow · Docker · Streamlit
+**Stack:** Python · pandas · scikit-learn · SHAP · FastAPI · MLflow · Docker · Azure Container Apps · Streamlit
+
+**Live API:** [hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs](https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs) (FastAPI on Azure Container Apps, scales to zero, so the first call after an idle spell is slower)
 
 **[Try the live decision app](https://dbechrakis-hotel-cancellation.streamlit.app/)** · [Scoring API](#scoring-api) · [Experiment tracking](docs/experiment-tracking.md) · [Calibration](docs/calibration.md) · [Inspect the holdout evidence](VALIDATION.md) · [Read the design choices](docs/architecture.md#design-decisions)
 
@@ -280,6 +282,18 @@ The export script refuses to continue if the source fingerprint does not match o
 
 The same hash-verified artifact is served over REST with FastAPI. The service reuses the package's validation, risk bands and decision rules, so an API score and an app score cannot diverge. A test asserts that equality.
 
+**Live:** [https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs](https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs). It runs on Azure Container Apps with 0.25 vCPU and 0.5 GiB and scales to zero when idle. The first request after an idle spell starts a container and waits for it. Try it:
+
+```bash
+curl -X POST https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/predict -H 'content-type: application/json' -d '{
+  "booking": '"$(cat docs/api-example-booking.json)"'
+}'
+```
+
+Deployment ([`.github/workflows/deploy-azure.yml`](.github/workflows/deploy-azure.yml)): when serving code or the model changes on `main`, the workflow builds the image, tests it on the runner, pushes it to `ghcr.io/dbechrakis/hotel-cancellation-api`, rolls the app to it through OIDC (no stored Azure secret) and runs [`scripts/smoke_test.py`](scripts/smoke_test.py) against the live URL. The job fails unless `/health` reports the committed model hash, the sample booking scores, a booking with `country` gets `422` and `/monitoring` answers. The one-time setup is [`deploy/azure/setup.sh`](deploy/azure/setup.sh). Expected cost is €0: the app stays inside the monthly free grant of Container Apps, there is no paid log workspace, and a 1-unit budget alert watches the subscription. Measured cost: [TBD], read from Azure Cost Management after the first full month. Why each choice was made is in [docs/INTERVIEW_NOTES.md](docs/INTERVIEW_NOTES.md#deployment).
+
+Run it locally:
+
 ```bash
 docker build -t hotel-cancellation-api .
 docker run -p 8000:8000 hotel-cancellation-api
@@ -294,7 +308,7 @@ Without Docker: `python -m pip install -r requirements.txt -r requirements-dev.t
 | `GET /model` | Model card: holdout metrics, split, feature contract, category options, limitations |
 | `POST /predict` | One booking → risk score, calibrated probability, risk band, flag at the review threshold, top signed contributions. Optional economics → expected value and recommendation |
 | `POST /predict/batch` | Up to 1,000 bookings per request |
-| `GET /monitoring` | Score drift (PSI) of the last 5,000 scores against the threshold window, flagged share, unseen-category share, latency |
+| `GET /monitoring` | Score drift (PSI) of the last 5,000 scores against the threshold window, flagged share, unseen-category share, latency. The window is kept in memory by each of the two worker processes, so a call shows one worker's window |
 
 ```bash
 curl -X POST localhost:8000/predict -H 'content-type: application/json' -d '{
