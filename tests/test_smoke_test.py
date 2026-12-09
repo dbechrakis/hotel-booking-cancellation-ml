@@ -5,7 +5,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from smoke_test import SAMPLE_BOOKING, check_contract, check_health, expected_health  # noqa: E402
+from smoke_test import (  # noqa: E402
+    SAMPLE_BOOKING,
+    check_contract,
+    check_health,
+    expected_health,
+)
 
 VERSION = expected_health()["model_version"]
 BOOKING = json.loads(SAMPLE_BOOKING.read_text(encoding="utf-8"))
