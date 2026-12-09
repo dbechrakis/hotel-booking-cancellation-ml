@@ -40,6 +40,12 @@ class DeployAzureTests(unittest.TestCase):
         scope = re.search(r'--scope "([^"]+)"', SETUP).group(1)
         self.assertTrue(scope.endswith("/resourceGroups/$RESOURCE_GROUP"))
 
+    def test_one_process_serves_so_monitoring_sees_every_score(self):
+        # The drift window is in process memory: one worker on at most one replica keeps one window.
+        dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn('"--workers", "1"]', dockerfile)
+        self.assertIn("--max-replicas 1", SETUP)
+
     def test_live_check_runs_after_every_rollout(self):
         self.assertLess(WORKFLOW.index("az containerapp update"), WORKFLOW.index('smoke_test.py "https://$FQDN"'))
 
