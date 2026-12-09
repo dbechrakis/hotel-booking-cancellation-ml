@@ -55,7 +55,7 @@ The image first ran two uvicorn workers. Each worker is its own process with its
    `/health` returns the first 12 characters of the SHA-256 of the committed artifact. The deploy job fails unless the live value matches the hash in `artifacts/model_metadata.json`.
 
 2. **What happens on the first request after the app has been idle?**
-   The app scales to zero, so the first request starts a container. The request waits for it. The wait is [TBD] until I time it on the live app. This is the price of paying nothing while idle. A paid setup would keep one replica warm with min replicas 1.
+   The app scales to zero, so the first request starts a container. The request waits for it. On 2026-12-09, after the app had scaled to zero, the first `/health` call took 11.7 s and the next one 0.24 s. That is one measurement, not an average. This is the price of paying nothing while idle. A paid setup would keep one replica warm with min replicas 1.
 
 3. **Why not store an Azure service principal secret in GitHub?**
    A secret can leak through a log or a fork and has to be rotated. With OIDC the workflow gets a token that lasts minutes and only works for this repository's `main` branch.

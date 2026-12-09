@@ -282,7 +282,7 @@ The export script refuses to continue if the source fingerprint does not match o
 
 The same hash-verified artifact is served over REST with FastAPI. The service reuses the package's validation, risk bands and decision rules, so an API score and an app score cannot diverge. A test asserts that equality.
 
-**Live:** [https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs](https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs). It runs on Azure Container Apps with 0.25 vCPU and 0.5 GiB and scales to zero when idle. The first request after an idle spell starts a container and waits for it. Try it:
+**Live:** [https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs](https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs). It runs on Azure Container Apps with 0.25 vCPU and 0.5 GiB and scales to zero when idle. The first request after an idle spell starts a container and waits for it: 11.7 s in one measurement on 2026-12-09, against 0.24 s once warm. Try it:
 
 ```bash
 curl -X POST https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/predict -H 'content-type: application/json' -d '{
