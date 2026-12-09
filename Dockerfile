@@ -26,4 +26,7 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"
 
-CMD ["uvicorn", "hotel_cancellation.api:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+# One worker: the /monitoring drift window is kept in process memory, so a second worker would
+# keep a second window and /monitoring would show whichever one answered. One worker also suits
+# the 0.25 vCPU the live app runs on, and the app is capped at one replica.
+CMD ["uvicorn", "hotel_cancellation.api:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

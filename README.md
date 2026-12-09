@@ -308,7 +308,7 @@ Without Docker: `python -m pip install -r requirements.txt -r requirements-dev.t
 | `GET /model` | Model card: holdout metrics, split, feature contract, category options, limitations |
 | `POST /predict` | One booking → risk score, calibrated probability, risk band, flag at the review threshold, top signed contributions. Optional economics → expected value and recommendation |
 | `POST /predict/batch` | Up to 1,000 bookings per request |
-| `GET /monitoring` | Score drift (PSI) of the last 5,000 scores against the threshold window, flagged share, unseen-category share, latency. The window is kept in memory by each of the two worker processes, so a call shows one worker's window |
+| `GET /monitoring` | Score drift (PSI) of the last 5,000 scores against the threshold window, flagged share, unseen-category share, latency. The window is kept in process memory, so the image runs one worker and the live app one replica |
 
 ```bash
 curl -X POST localhost:8000/predict -H 'content-type: application/json' -d '{
