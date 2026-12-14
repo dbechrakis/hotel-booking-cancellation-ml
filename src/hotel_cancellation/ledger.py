@@ -30,17 +30,18 @@ def nightly_ledger(frame: pd.DataFrame) -> pd.DataFrame:
     cancelled = frame["reservation_status"] == "Canceled"
     keep = nights > 0
     repeats = nights[keep].to_numpy()
+    counts = repeats.tolist()
     index = frame.index[keep]
     offsets = np.arange(int(repeats.sum())) - np.repeat(np.cumsum(repeats) - repeats, repeats)
-    base = arrival[keep].repeat(repeats).reset_index(drop=True)
+    base = arrival[keep].repeat(counts).reset_index(drop=True)
     ledger = pd.DataFrame(
         {
             "booking_id": index.repeat(repeats),
-            "hotel": frame.loc[keep, "hotel"].repeat(repeats).to_numpy(),
+            "hotel": frame.loc[keep, "hotel"].repeat(counts).to_numpy(),
             "night": (base + pd.to_timedelta(offsets, unit="D")).to_numpy(),
-            "booking_date": booking_date[keep].repeat(repeats).to_numpy(),
-            "cancel_date": status_date.where(cancelled)[keep].repeat(repeats).to_numpy(),
-            "shows": (frame.loc[keep, "is_canceled"] == 0).repeat(repeats).to_numpy(),
+            "booking_date": booking_date[keep].repeat(counts).to_numpy(),
+            "cancel_date": status_date.where(cancelled)[keep].repeat(counts).to_numpy(),
+            "shows": (frame.loc[keep, "is_canceled"] == 0).repeat(counts).to_numpy(),
         }
     )
     return ledger[LEDGER_COLUMNS].reset_index(drop=True)
