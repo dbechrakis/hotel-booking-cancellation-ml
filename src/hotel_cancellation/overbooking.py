@@ -1,5 +1,7 @@
 """Count forecasts for the bookings on hand and the room limit they imply."""
 
+from typing import cast
+
 import numpy as np
 import pandas as pd
 from sklearn.isotonic import IsotonicRegression
@@ -57,7 +59,8 @@ def segment_rates(frame: pd.DataFrame, prior_weight: float = 50.0) -> dict:
     hotel_rate = frame.groupby("hotel")["failed"].mean()
     cells = frame.groupby(["hotel", "deposit_type", "market_segment"])["failed"].agg(["sum", "count"])
     rates = {}
-    for (hotel, deposit, segment), row in cells.iterrows():
+    for key, row in cells.iterrows():
+        hotel, deposit, segment = cast("tuple[str, str, str]", key)
         weight = row["count"] / (row["count"] + prior_weight)
         rates[(hotel, deposit, segment)] = weight * row["sum"] / row["count"] + (1 - weight) * hotel_rate[hotel]
     return {"hotel": hotel_rate.to_dict(), "cells": rates}

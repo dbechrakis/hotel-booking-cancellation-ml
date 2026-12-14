@@ -327,7 +327,7 @@ def predict(payload: ScoreRequest, request: Request) -> ScoreResponse:
     if payload.explain:
         contributions = local_contributions(request.app.state.bundle.pipeline, frame, limit=6)
         score.contributions = [
-            Contribution(**row) for row in contributions.to_dict(orient="records")
+            Contribution(**{str(k): v for k, v in row.items()}) for row in contributions.to_dict(orient="records")
         ]
     return ScoreResponse(model_version=model_version(metadata), **score.model_dump())
 
