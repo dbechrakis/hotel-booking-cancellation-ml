@@ -292,7 +292,7 @@ curl -X POST https://hotel-cancellation-api.orangepond-baf85580.germanywestcentr
 }'
 ```
 
-Deployment ([`.github/workflows/deploy-azure.yml`](.github/workflows/deploy-azure.yml)): when serving code or the model changes on `main`, the workflow builds the image, tests it on the runner, pushes it to `ghcr.io/dbechrakis/hotel-cancellation-api`, rolls the app to it through OIDC (no stored Azure secret) and runs [`scripts/smoke_test.py`](scripts/smoke_test.py) against the live URL. The job fails unless `/health` reports the committed model hash, the sample booking scores, a booking with `country` gets `422` and `/monitoring` answers. The one-time setup is [`deploy/azure/setup.sh`](deploy/azure/setup.sh). Expected cost is €0: the app stays inside the monthly free grant of Container Apps, there is no paid log workspace, and a 1-unit budget alert watches the subscription. Why each choice was made is in [docs/INTERVIEW_NOTES.md](docs/INTERVIEW_NOTES.md#deployment).
+Deployment ([`.github/workflows/deploy-azure.yml`](.github/workflows/deploy-azure.yml)): when serving code or the model changes on `main`, the workflow builds the image, tests it on the runner, pushes it to `ghcr.io/dbechrakis/hotel-cancellation-api`, rolls the app to it through OIDC (no stored Azure secret) and runs [`scripts/smoke_test.py`](scripts/smoke_test.py) against the live URL. The job fails unless `/health` reports the committed model hash, the sample booking scores, a booking with `country` gets `422` and `/monitoring` answers. The one-time setup is [`deploy/azure/setup.sh`](deploy/azure/setup.sh). Expected cost is €0: the app stays inside the monthly free grant of Container Apps, there is no paid log workspace, and a 1-unit budget alert watches the subscription.
 
 Run it locally:
 
