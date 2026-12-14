@@ -59,7 +59,7 @@ assert counts['source_sha256']==metadata['source_sha256'] and counts['gate_passe
 agg={}
 for r in table('outputs/overbooking/night_forecasts.csv'):
     a=agg.setdefault((r['method'],int(r['horizon'])),[0,0.0,0]); a[0]+=1; a[1]+=float(r['crps']); a[2]+=int(r['in80'])
-readme=(ROOT/'README.md').read_text()
+readme=(ROOT / 'README.md').read_text() + (ROOT / 'DETAILS.md').read_text()
 for r in ob['forecast_scores_all_hotels']:
     n,crps,cover=agg[(r['method'],r['horizon'])]
     assert n==r['nights']; close(crps/n,r['crps']); close(cover/n,r['coverage80'])
