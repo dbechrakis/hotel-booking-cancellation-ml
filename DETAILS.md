@@ -26,7 +26,7 @@ An end-to-end machine-learning decision product that ranks hotel booking cancell
 
 ![Live Hotel app scoring a sample booking and showing model contributions](docs/live-app-scoring.jpg)
 
-The live app scores a booking and simulates contact policies against a saved later-period holdout. The screenshot shows one example with the default assumptions. The displayed economic value is a scenario, not measured intervention uplift. The screenshot predates the removal of `country` from the model, so it still shows that field and the earlier scores.
+The live app scores a booking and simulates contact policies against a saved later-period holdout. The screenshot shows one example with the default assumptions. The displayed economic value is a scenario, not measured intervention uplift. The screenshot was retaken on 2026-12-14 with the deployed model, which does not use `country`.
 
 ## Business problem
 
