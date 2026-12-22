@@ -1,5 +1,6 @@
 """Stable feature and data contracts for training and inference."""
 
+from calendar import monthrange
 from datetime import date
 
 NUMERIC_FEATURES = [
@@ -76,6 +77,11 @@ EXCLUDED_LEAKAGE_FIELDS = {
 
 MONTHS = ("January", "February", "March", "April", "May", "June",
           "July", "August", "September", "October", "November", "December")
+
+
+def days_in_month(month: str) -> int:
+    """The last day the month can have. February gives 29, because the booking carries no year."""
+    return monthrange(2000, MONTHS.index(month) + 1)[1]
 
 
 def arrival_weeks(month: str, day: int) -> set[int]:
