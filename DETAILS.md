@@ -381,7 +381,7 @@ See [VALIDATION.md](VALIDATION.md) and [architecture contracts](docs/architectur
 
 ## Context and authorship
 
-Applied machine-learning portfolio project by **Dimitris Bechrakis**, MSc Data Science at **The American College of Greece**. The historical office documents and older `figures/` directory are retained as archived project material. The notebook, artifacts, tests, and `outputs/` are the current evidence.
+Applied machine-learning portfolio project by **Dimitris Bechrakis**, MSc Data Science at **The American College of Greece**. The original report, slides and figures are archived in [`coursework/`](coursework/). The notebook, artifacts, tests, and `outputs/` are the current evidence.
 
 Business Analyst · Commercial Analytics & Experimentation · Applied Data Science
 
