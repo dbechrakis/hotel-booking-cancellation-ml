@@ -22,8 +22,14 @@ from hotel_cancellation.contracts import (  # noqa: E402
     arrival_weeks,
     days_in_month,
 )
-from hotel_cancellation.decision import expected_intervention_value, risk_band  # noqa: E402
-from hotel_cancellation.model import load_model_bundle, local_contributions  # noqa: E402
+from hotel_cancellation.decision import (  # noqa: E402
+    expected_intervention_value,
+    risk_band,
+)
+from hotel_cancellation.model import (  # noqa: E402
+    load_model_bundle,
+    local_contributions,
+)
 
 NODE = shutil.which("node")
 RUN = """
