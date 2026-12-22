@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from hotel_cancellation.contracts import FEATURES
+from hotel_cancellation.contracts import FEATURES, arrival_weeks
 from hotel_cancellation.decision import (
     expected_intervention_value,
     recommendation,
@@ -57,14 +57,13 @@ def booking_form(metadata: dict) -> dict:
             arrival_date_month = categorical_input(
                 metadata, "arrival_date_month", "Arrival month"
             )
-            arrival_date_week_number = st.number_input(
-                "Arrival week", min_value=1, max_value=53,
-                value=max(1, int(numeric_default(metadata, "arrival_date_week_number"))),
-            )
             arrival_date_day_of_month = st.number_input(
                 "Arrival day", min_value=1, max_value=31,
                 value=max(1, int(numeric_default(metadata, "arrival_date_day_of_month"))),
             )
+            # The model was trained on the dataset's own week numbers, so the week comes from the date, not from the user.
+            weeks = sorted(arrival_weeks(arrival_date_month, arrival_date_day_of_month))
+            arrival_date_week_number = weeks[0] if weeks else None
         with right:
             stays_in_weekend_nights = st.number_input(
                 "Weekend nights", min_value=0, max_value=30,
@@ -168,6 +167,9 @@ def main() -> None:
         )
 
         if st.button("Score booking", type="primary"):
+            if inputs["arrival_date_week_number"] is None:
+                st.error(f"{inputs['arrival_date_month']} has no day {inputs['arrival_date_day_of_month']}.")
+                st.stop()
             booking = pd.DataFrame([inputs], columns=FEATURES)
             scores, probabilities = bundle.score(booking)
             score, probability = float(scores[0]), float(probabilities[0])
