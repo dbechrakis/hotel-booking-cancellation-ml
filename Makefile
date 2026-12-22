@@ -1,7 +1,7 @@
 # Run the same checks as CI: `make check`. Override the interpreter with `make check PYTHON=python3.12`.
 PYTHON ?= python
 
-.PHONY: install check lint evidence test serve experiments docker monitoring-replay overbooking
+.PHONY: install check lint evidence test serve experiments docker monitoring-replay web-model overbooking
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt -r requirements-dev.txt
@@ -28,6 +28,9 @@ docker:
 
 monitoring-replay:
 	PYTHONPATH=src $(PYTHON) scripts/monitoring_replay.py
+
+web-model:
+	PYTHONPATH=src $(PYTHON) scripts/export_web_model.py
 
 overbooking:
 	PYTHONPATH=src $(PYTHON) scripts/overbooking_counts.py

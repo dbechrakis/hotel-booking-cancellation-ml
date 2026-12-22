@@ -12,7 +12,7 @@ An end-to-end machine-learning decision product that ranks hotel booking cancell
 
 **Live API:** [hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs](https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs) (FastAPI on Azure Container Apps, scales to zero, so the first call after an idle spell is slower)
 
-**[Try the live decision app](https://dbechrakis-hotel-cancellation.streamlit.app/)** · [Scoring API](#scoring-api) · [Experiment tracking](docs/experiment-tracking.md) · [Calibration](docs/calibration.md) · [Inspect the holdout evidence](VALIDATION.md) · [Read the design choices](docs/architecture.md#design-decisions)
+**[Try it in your browser](https://dbechrakis.github.io/hotel-booking-cancellation-ml/)** · [Full app](https://dbechrakis-hotel-cancellation.streamlit.app/) · [Scoring API](#scoring-api) · [Experiment tracking](docs/experiment-tracking.md) · [Calibration](docs/calibration.md) · [Inspect the holdout evidence](VALIDATION.md) · [Read the design choices](docs/architecture.md#design-decisions)
 
 ## Decision in 60 seconds
 
