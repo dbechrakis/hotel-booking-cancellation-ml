@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel cancellation risk</title>
+<meta name="description" content="Score a hotel booking and see how likely it is to cancel, what drives the risk, and how many calls a review threshold costs. The model runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Which bookings should a hotel call before they cancel?">
+<meta property="og:description" content="A calibrated cancellation model you can try in the browser, tested on 23,989 later bookings.">
+<meta property="og:url" content="https://dbechrakis.github.io/hotel-booking-cancellation-ml/">
+<meta property="og:image" content="https://dbechrakis.github.io/hotel-booking-cancellation-ml/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23571b32'/%3E%3Cpath d='M10 27V9a6 6 0 0 1 12 0v18z' fill='%23f3b7a6'/%3E%3Ccircle cx='19' cy='18' r='1.6' fill='%23571b32'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:light dark;--wine:#571b32;--wine2:#6d2741;--rose:#f3b7a6;--pale:#fbe9e2;
+--bg:light-dark(#fffaf7,#1c0f15);--ink:light-dark(#2a121b,#f7e9e4);--soft:light-dark(#6f525c,#c5a9ae);--line:light-dark(#e6d3cc,#48303a);
+--panel:light-dark(#fff,#29171f);--up:light-dark(#b3372f,#ff9c86);--down:light-dark(#1f6b75,#7ecbd2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:27ch}h2{font-size:clamp(26px,3vw,36px)}h3{font-size:17px;margin:0 0 10px}
+p{margin:0;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.top{background:var(--wine);color:#fff}.top .lede{color:#f5d9d0;margin:14px 0 28px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,44px);align-items:start}
+form{background:var(--panel);color:var(--ink);border-radius:14px;padding:clamp(16px,2vw,24px)}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+label{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+input,select{width:100%;height:44px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:16px Figtree,system-ui,sans-serif}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--wine2)}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}summary{cursor:pointer;padding:10px 0;font-weight:600}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid #a86478;background:none;color:#fff;cursor:pointer}
+button[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:var(--wine)}
+:focus-visible{outline:3px solid #e07a5f;outline-offset:2px}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.big{font:400 clamp(64px,10vw,112px)/.95 "Young Serif",Georgia,serif}
+.say{font-size:19px;margin:20px 0;color:#f5d9d0}
+.doors{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(5px,.8vw,10px);max-width:560px}
+.doors i{aspect-ratio:1/1.75;border-radius:40% 40% 3px 3px/22% 22% 2px 2px;background:var(--wine2);box-shadow:inset 0 0 0 2px #8c4a61;position:relative}
+.doors i.on{background:var(--rose);box-shadow:inset 0 0 0 2px #fff3}
+.doors i::after{content:"";position:absolute;right:16%;top:54%;width:14%;aspect-ratio:1;border-radius:50%;background:#c58b9b}
+.doors i.on::after{background:var(--wine)}
+.act{margin-top:22px;padding-top:16px;border-top:1px solid #8c4a61}.act b{font-size:20px;display:block}
+.err{color:var(--up);font-weight:600;margin-top:12px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.6em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:18px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat;position:relative}
+.bar u{position:absolute;top:0;bottom:0;border-radius:2px}
+.fig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:26px 0;border-block:1px solid var(--line);padding:18px 0}
+.fig b{display:block;font:400 clamp(26px,3.4vw,40px)/1.1 "Young Serif",Georgia,serif}.fig span,.small{font-size:14px;color:var(--soft)}
+svg{display:block;width:100%;height:240px;margin-top:8px}svg text{font:13px Figtree,system-ui,sans-serif;fill:var(--soft)}
+.trust{background:light-dark(var(--pale),#29171f)}ul{padding-left:1.1em;margin:0}li{margin:0 0 10px;max-width:62ch}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;font-weight:600}nav a{padding:10px 0}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.fig{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr) 3.6em}.row .bar{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+  <h1>Which bookings should a hotel call before they cancel?</h1>
+  <p class="lede">Describe a booking and the model answers at once. It runs in your browser, and nothing you enter is sent anywhere.</p>
+  <div class="pre" id="presets" role="group" aria-label="Example bookings"></div>
+  <div class="two">
+    <form id="form" onsubmit="return false" aria-label="Booking">
+      <div class="f" id="main"></div>
+      <details><summary>Channel, room and guest history</summary><div class="f" id="more"></div></details>
+      <p class="err" id="error" role="alert" hidden></p>
+    </form>
+    <div aria-live="polite">
+      <div class="big" id="prob"></div>
+      <p class="say" id="say"></p>
+      <div class="doors" id="doors" aria-hidden="true"></div>
+      <div class="act"><b id="action"></b><span id="why"></span></div>
+    </div>
+  </div>
+</div></header>
+
+<main>
+<section class="band"><div class="in">
+  <h2>What moves this booking</h2>
+  <p class="small" style="margin:10px 0 18px">The largest pushes on the model's score, in log-odds. They describe the model. Changing one of them would not necessarily stop a cancellation.</p>
+  <div id="drivers"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>How many calls is it worth making?</h2>
+  <p style="margin:10px 0 22px">These are <span id="n"></span> bookings made after the model was trained and its threshold set. <span id="c"></span> of them cancelled. Move the threshold to trade calls for cancellations caught. The money is your assumption: nobody has yet measured how often a call saves a booking.</p>
+  <div class="two">
+    <div>
+      <label for="t">Call when the risk score is at least <b id="tv"></b></label><input type="range" id="t" min="0.05" max="0.95" step="0.01">
+      <div class="f" style="margin-top:14px">
+        <label for="margin">Margin kept per saved booking (€)<input type="number" id="margin" min="0" step="10" value="100"></label>
+        <label for="cost">Cost of one call (€)<input type="number" id="cost" min="0" step="1" value="5"></label>
+        <label for="success" style="grid-column:1/-1">Share of called guests who would have cancelled and stay: <b id="sv"></b><input type="range" id="success" min="0" max="1" step="0.05" value="0.25"></label>
+      </div>
+    </div>
+    <div><h3 id="ct">Net value by threshold (€)</h3><svg id="chart" role="img" aria-labelledby="ct"></svg></div>
+  </div>
+  <div class="fig" id="figures" aria-live="polite"></div>
+</div></section>
+
+<section class="band trust"><div class="in two">
+  <div><h2>How far to trust it</h2></div>
+  <div>
+    <ul>
+      <li>On 23,989 bookings made after its training data, average precision is 0.622. Guessing gives 0.315.</li>
+      <li>Its probabilities are close to what happened later: calibration cut the average error from 0.119 to 0.025.</li>
+      <li>It comes from two Portuguese hotels, 2015 to 2017. Another hotel would need its own data.</li>
+      <li>99.2% of the non-refundable bookings it learned from cancelled, so choosing that deposit pushes the answer close to certain. That is a property of this dataset.</li>
+    </ul>
+    <nav aria-label="Project">
+      <a href="https://github.com/dbechrakis/hotel-booking-cancellation-ml">Code and results</a>
+      <a href="https://github.com/dbechrakis/hotel-booking-cancellation-ml/blob/main/docs/business-analysis-case.md">Business case</a>
+      <a href="https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs">Live API</a>
+      <a href="https://dbechrakis-hotel-cancellation.streamlit.app/">Full app, with the room-limit study</a>
+    </nav>
+    <p class="small" style="margin-top:18px">Built by <a href="https://github.com/dbechrakis">Dimitris Bechrakis</a>. Model <span id="version"></span>, the same one the API serves.</p>
+  </div>
+</div></section>
+</main>
+<script src="model.js"></script>
+<script src="score.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id), M = MODEL, MONTHS = Object.keys(M.weeks);
+const pct = (x, d = 0) => `${(100 * x).toFixed(d)}%`, num = (x) => Math.round(x).toLocaleString("en-GB");
+const euro = (x) => `${x < 0 ? "−" : ""}€${Math.abs(x) < 100 && x % 1 ? Math.abs(x).toFixed(2) : num(Math.abs(x))}`;
+const NAMES = { "TA/TO": "Agent or operator", GDS: "Reservation system (GDS)", "Online TA": "Online agent", "Offline TA/TO": "Offline agent or operator", Undefined: "Not recorded",
+  BB: "Breakfast", HB: "Half board", FB: "Full board", SC: "No meals", "Non Refund": "Non-refundable", "No Deposit": "No deposit", "Transient-Party": "Transient, part of a party", Complementary: "Complimentary" };
+const opts = (f) => (f === "arrival_date_month" ? MONTHS : Object.keys(M.categorical[f]));
+// id, label, and for numbers the range the API accepts
+const MAIN = [["hotel", "Hotel"], ["lead_time", "Days booked ahead", 0, 800], ["arrival_date_month", "Arrival month"], ["arrival_date_day_of_month", "Arrival day", 1, 31],
+  ["stays_in_week_nights", "Week nights", 0, 60], ["stays_in_weekend_nights", "Weekend nights", 0, 30], ["adults", "Adults", 0, 20], ["children", "Children", 0, 10],
+  ["adr", "Rate per night (€)", 0, 5000], ["deposit_type", "Deposit"]];
+const MORE = [["market_segment", "Market segment"], ["distribution_channel", "Booked through"], ["customer_type", "Customer type"], ["meal", "Meals"], ["reserved_room_type", "Room type (coded)"], ["babies", "Babies", 0, 10],
+  ["previous_cancellations", "Earlier cancellations", 0, 100], ["previous_bookings_not_canceled", "Earlier completed stays", 0, 100], ["is_repeated_guest", "Returning guest", 0, 1]];
+const FIELDS = [...MAIN, ...MORE];
+const LABEL = Object.fromEntries(FIELDS.map((f) => [f[0], f[1]]));
+const BASE = { hotel: "City Hotel", lead_time: 120, arrival_date_month: "May", arrival_date_day_of_month: 15, stays_in_weekend_nights: 1, stays_in_week_nights: 3, adults: 2, children: 0, babies: 0, meal: "BB",
+  market_segment: "Online TA", distribution_channel: "TA/TO", is_repeated_guest: 0, previous_cancellations: 0, previous_bookings_not_canceled: 0, reserved_room_type: "A", deposit_type: "No Deposit", customer_type: "Transient", adr: 110 };
+const PRESETS = [["City break, booked four months ahead", {}],
+  ["Returning business guest, next week", { lead_time: 6, stays_in_weekend_nights: 0, stays_in_week_nights: 2, adults: 1, adr: 85, market_segment: "Corporate", distribution_channel: "Corporate", is_repeated_guest: 1, previous_bookings_not_canceled: 4 }],
+  ["Family summer stay at the resort", { hotel: "Resort Hotel", lead_time: 210, arrival_date_month: "August", arrival_date_day_of_month: 8, stays_in_weekend_nights: 2, stays_in_week_nights: 5, children: 1, meal: "HB", adr: 190 }]];
+
+const field = ([id, label, min, max]) => {
+  if (id === "is_repeated_guest") return `<label for="${id}">${label}<select id="${id}"><option value="0">No</option><option value="1">Yes</option></select></label>`;
+  if (min === undefined) return `<label for="${id}">${label}<select id="${id}">${opts(id).map((o) => `<option value="${o}">${NAMES[o] || o}</option>`).join("")}</select></label>`;
+  return `<label for="${id}">${label}<input type="number" id="${id}" min="${min}" max="${max}" step="${id === "adr" ? "any" : 1}" inputmode="decimal"></label>`;
+};
+$("main").innerHTML = MAIN.map(field).join("");
+$("more").innerHTML = MORE.map(field).join("");
+$("doors").innerHTML = "<i></i>".repeat(20);
+$("presets").innerHTML = PRESETS.map((p, i) => `<button type="button" data-i="${i}">${p[0]}</button>`).join("");
+$("n").textContent = num(M.holdout.bookings); $("c").textContent = num(M.holdout.cancellations); $("version").textContent = M.version;
+$("t").value = M.threshold.toFixed(2);
+
+const press = (i) => document.querySelectorAll("#presets button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.i === String(i)));
+const load = (i) => { for (const [k, v] of Object.entries({ ...BASE, ...PRESETS[i][1] })) $(k).value = v; press(i); score(); };
+
+function read() {
+  const b = {};
+  const days = M.weeks[$("arrival_date_month").value].length, day = $("arrival_date_day_of_month");
+  day.max = days;
+  if (+day.value > days) day.value = days;
+  for (const [id, label, min, max] of FIELDS) {
+    const raw = $(id).value;
+    if (min === undefined) { b[id] = raw; continue; }
+    const v = Number(raw), top = id === "arrival_date_day_of_month" ? days : max;
+    if (raw === "" || !(v >= min && v <= top) || (id !== "adr" && v % 1)) return [null, `${label}: enter a ${id === "adr" ? "" : "whole "}number from ${min} to ${top}.`];
+    b[id] = v;
+  }
+  if (b.adults + b.children + b.babies < 1) return [null, "Add at least one guest."];
+  if (b.stays_in_week_nights + b.stays_in_weekend_nights < 1) return [null, "Add at least one night."];
+  b.arrival_date_week_number = M.weeks[b.arrival_date_month][b.arrival_date_day_of_month - 1];
+  return [b, ""];
+}
+const money = () => ["margin", "cost", "success"].map((k) => Math.max(0, Number($(k).value) || 0));
+
+function score() {
+  const [b, problem] = read();
+  $("error").textContent = problem; $("error").hidden = !problem;
+  if (!b) return;
+  const r = scoreBooking(M, b), value = contactValue(r.probability, ...money()), t = Number($("t").value), k = Math.round(r.probability * 20);
+  $("prob").textContent = r.probability > 0 && r.probability < 0.01 ? "<1%" : pct(r.probability);
+  $("say").textContent = `chance of cancelling. Of 20 bookings like this one, about ${k} would cancel.`;
+  [...$("doors").children].forEach((d, i) => d.classList.toggle("on", i < k));
+  const risky = r.score >= t;
+  $("action").textContent = risky && value > 0 ? "Call this guest" : risky ? "Risky, but a call costs more than it returns" : value > 0 ? "Below the line for a call" : "No call needed";
+  $("why").textContent = `Risk score ${r.score.toFixed(2)}, against a threshold of ${t.toFixed(2)}. With the assumptions below, a call is worth ${euro(value)} on average.`;
+  // The month, day and week number all come from one date, so their pushes are shown as one.
+  const sum = {}, dates = ["arrival_date_month", "arrival_date_day_of_month", "arrival_date_week_number"];
+  for (const p of r.parts) { const f = dates.includes(p.feature) ? "date" : p.feature; sum[f] = (sum[f] || 0) + p.contribution; }
+  const show = (f) => (f === "date" ? `Arrival, ${b.arrival_date_day_of_month} ${b.arrival_date_month}` : f === "is_repeated_guest" ? (b[f] ? "Returning guest" : "New guest") : `${LABEL[f]}: ${NAMES[b[f]] || b[f]}`);
+  const top = Object.entries(sum).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 6), most = Math.max(...top.map((x) => Math.abs(x[1])));
+  $("drivers").innerHTML = top.map(([f, v]) => { const w = (50 * Math.abs(v)) / most;
+    return `<div class="row"><span>${show(f)}</span><span class="bar"><u style="width:${w}%;${v < 0 ? "right" : "left"}:50%;background:var(--${v < 0 ? "down" : "up"})"></u></span><span>${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(2)}</span></div>`; }).join("")
+    + `<p class="small" style="margin-top:10px">Left lowers the risk, right raises it.</p>`;
+}
+
+function policy() {
+  const [margin, cost, success] = money(), t = Number($("t").value);
+  $("tv").textContent = t.toFixed(2); $("sv").textContent = pct(success);
+  const rows = M.holdout.thresholds.map(([x, calls, caught]) => ({ x, calls, caught, net: caught * success * margin - calls * cost }));
+  const now = rows.reduce((a, r) => (Math.abs(r.x - t) < Math.abs(a.x - t) ? r : a));
+  $("figures").innerHTML = [[num(now.calls), "guests called"], [pct(now.caught / M.holdout.cancellations), "of cancellations caught"], [now.calls ? pct(now.caught / now.calls) : "none", "of called guests would have cancelled"], [euro(now.net), "net value, under your assumptions"]]
+    .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+  const W = $("chart").clientWidth, H = 240, L = 62, B = 30, hi = Math.max(0, ...rows.map((r) => r.net)), lo = Math.min(0, ...rows.map((r) => r.net));
+  const X = (x) => L + ((x - 0.05) / 0.9) * (W - L - 12), Y = (y) => 14 + ((hi - y) / (hi - lo || 1)) * (H - B - 20);
+  const best = rows.reduce((a, r) => (r.net > a.net ? r : a)), marks = [...new Set([hi, 0, lo])];
+  $("chart").innerHTML = marks.map((y) => `<line x1="${L}" x2="${W - 12}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(y) + 4}" text-anchor="end">${num(y).replace("-", "−")}</text>`).join("")
+    + [0.1, 0.3, 0.5, 0.7, 0.9].map((x) => `<text x="${X(x)}" y="${H - 6}" text-anchor="middle">${x}</text>`).join("")
+    + `<path d="M${rows.map((r) => `${X(r.x).toFixed(1)} ${Y(r.net).toFixed(1)}`).join("L")}" fill="none" stroke="var(--up)" stroke-width="3"/>`
+    + `<line x1="${X(now.x)}" x2="${X(now.x)}" y1="10" y2="${H - B}" stroke="var(--ink)" stroke-dasharray="3 4"/><circle cx="${X(now.x)}" cy="${Y(now.net)}" r="6" fill="var(--ink)"/>`;
+  $("ct").textContent = best.net > 0 ? `Net value by threshold (€), highest at ${best.x.toFixed(2)}` : "Net value by threshold (€). No threshold pays off here";
+}
+$("form").addEventListener("input", () => { press(-1); score(); });
+$("presets").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) load(b.dataset.i); });
+for (const id of ["t", "margin", "cost", "success"]) $(id).addEventListener("input", () => { policy(); score(); });
+new ResizeObserver(policy).observe($("chart"));
+load(0); policy();
+}
+</script>
+</body>
+</html>
