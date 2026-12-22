@@ -1,0 +1,168 @@
+{
+  "last_arrival": "2017-08-31",
+  "by_booking_month": {
+    "1": {
+      "2017": {
+        "bookings": 7869,
+        "mean_lead_time": 85.3,
+        "lead_time_psi": 0.8,
+        "non_refund_share": 0.0934
+      },
+      "2016_cut_at_31_august": {
+        "bookings": 6554,
+        "mean_lead_time": 85.3,
+        "lead_time_psi": 0.8,
+        "non_refund_share": 0.0493
+      },
+      "2016_complete": {
+        "bookings": 7654,
+        "mean_lead_time": 112.1,
+        "lead_time_psi": 0.07,
+        "non_refund_share": 0.1097
+      }
+    },
+    "2": {
+      "2017": {
+        "bookings": 5772,
+        "mean_lead_time": 71.9,
+        "lead_time_psi": 1.24,
+        "non_refund_share": 0.0762
+      },
+      "2016_cut_at_31_august": {
+        "bookings": 5970,
+        "mean_lead_time": 67.8,
+        "lead_time_psi": 1.28,
+        "non_refund_share": 0.0159
+      },
+      "2016_complete": {
+        "bookings": 6897,
+        "mean_lead_time": 92.5,
+        "lead_time_psi": 0.19,
+        "non_refund_share": 0.0838
+      }
+    },
+    "3": {
+      "2017": {
+        "bookings": 3609,
+        "mean_lead_time": 61.9,
+        "lead_time_psi": 1.52,
+        "non_refund_share": 0.0105
+      },
+      "2016_cut_at_31_august": {
+        "bookings": 4370,
+        "mean_lead_time": 58.3,
+        "lead_time_psi": 1.58,
+        "non_refund_share": 0.0151
+      },
+      "2016_complete": {
+        "bookings": 5429,
+        "mean_lead_time": 105.7,
+        "lead_time_psi": 0.11,
+        "non_refund_share": 0.0626
+      }
+    },
+    "4": {
+      "2017": {
+        "bookings": 2736,
+        "mean_lead_time": 46.9,
+        "lead_time_psi": 2.25,
+        "non_refund_share": 0.0139
+      },
+      "2016_cut_at_31_august": {
+        "bookings": 3459,
+        "mean_lead_time": 49.2,
+        "lead_time_psi": 2.22,
+        "non_refund_share": 0.0561
+      },
+      "2016_complete": {
+        "bookings": 4940,
+        "mean_lead_time": 109.2,
+        "lead_time_psi": 0.05,
+        "non_refund_share": 0.0755
+      }
+    },
+    "5": {
+      "2017": {
+        "bookings": 2883,
+        "mean_lead_time": 35.0,
+        "lead_time_psi": 2.6,
+        "non_refund_share": 0.0121
+      },
+      "2016_cut_at_31_august": {
+        "bookings": 2714,
+        "mean_lead_time": 34.4,
+        "lead_time_psi": 2.62,
+        "non_refund_share": 0.0173
+      },
+      "2016_complete": {
+        "bookings": 3999,
+        "mean_lead_time": 102.3,
+        "lead_time_psi": 0.13,
+        "non_refund_share": 0.0468
+      }
+    },
+    "6": {
+      "2017": {
+        "bookings": 1626,
+        "mean_lead_time": 25.0,
+        "lead_time_psi": 3.34,
+        "non_refund_share": 0.0062
+      },
+      "2016_cut_at_31_august": {
+        "bookings": 1751,
+        "mean_lead_time": 23.2,
+        "lead_time_psi": 3.3,
+        "non_refund_share": 0.0063
+      },
+      "2016_complete": {
+        "bookings": 3052,
+        "mean_lead_time": 93.9,
+        "lead_time_psi": 0.1,
+        "non_refund_share": 0.0488
+      }
+    },
+    "7": {
+      "2017": {
+        "bookings": 1340,
+        "mean_lead_time": 17.5,
+        "lead_time_psi": 4.24,
+        "non_refund_share": 0.0022
+      },
+      "2016_cut_at_31_august": {
+        "bookings": 1388,
+        "mean_lead_time": 18.8,
+        "lead_time_psi": 4.12,
+        "non_refund_share": 0.0
+      },
+      "2016_complete": {
+        "bookings": 3279,
+        "mean_lead_time": 92.6,
+        "lead_time_psi": 0.21,
+        "non_refund_share": 0.0195
+      }
+    },
+    "8": {
+      "2017": {
+        "bookings": 730,
+        "mean_lead_time": 6.5,
+        "lead_time_psi": 5.82,
+        "non_refund_share": 0.0
+      },
+      "2016_cut_at_31_august": {
+        "bookings": 887,
+        "mean_lead_time": 6.8,
+        "lead_time_psi": 5.8,
+        "non_refund_share": 0.0101
+      },
+      "2016_complete": {
+        "bookings": 3954,
+        "mean_lead_time": 95.5,
+        "lead_time_psi": 0.13,
+        "non_refund_share": 0.0298
+      }
+    }
+  },
+  "roc_auc_later_bookings": 0.7029,
+  "roc_auc_fully_visible": 0.7131,
+  "fully_visible_bookings": 8184
+}

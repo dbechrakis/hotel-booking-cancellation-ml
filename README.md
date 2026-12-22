@@ -8,6 +8,8 @@
 
 ![The live app scoring a booking and showing what pushed the score up or down](docs/live-app-scoring.jpg)
 
+The live app runs on free hosting and sleeps when nobody uses it. If it shows a wake-up button, press it and allow about a minute.
+
 ## Results
 
 Tested on **23,989 later bookings** the model never saw, split by booking date so nothing from the future leaks into training.
@@ -16,7 +18,7 @@ Tested on **23,989 later bookings** the model never saw, split by booking date s
 - **Turns a score into a workload.** The review threshold flags 45% of bookings and catches **66% of cancellations at 43% precision**.
 - **Probabilities you can multiply by money.** Isotonic calibration cuts calibration error from 0.119 to **0.025**, so expected-value maths in the app is meaningful.
 - **Leakage removed, lower score reported.** The guest's country is often only confirmed at check-in, so it probably carries the outcome. It was dropped from the deployed model and the API rejects it.
-- **The monitor would have caught the drift.** Replayed week by week, it alerted in week three, months before outcomes confirmed that recall had fallen.
+- **The monitor raises the alarm early, and part of the drift is the dataset ending.** Replayed week by week, it alerted in week three, months before outcomes showed the low recall. But the data stops at arrivals on 31 August 2017, so later booking weeks can only contain short lead times. [How much that explains](DETAILS.md#how-much-of-the-drift-is-the-dataset-ending).
 
 ## How it works
 

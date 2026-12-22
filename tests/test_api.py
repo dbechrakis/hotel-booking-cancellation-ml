@@ -118,6 +118,8 @@ class ApiTests(unittest.TestCase):
             dict(EXAMPLE, adr=-1),
             dict(EXAMPLE, arrival_date_month="Smarch"),
             dict(EXAMPLE, reservation_status="Canceled"),
+            dict(EXAMPLE, arrival_date_month="February", arrival_date_day_of_month=31, arrival_date_week_number=6),
+            dict(EXAMPLE, arrival_date_week_number=40),
         ]
         for booking in invalid:
             with self.subTest(booking=booking):

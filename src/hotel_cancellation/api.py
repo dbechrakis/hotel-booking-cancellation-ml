@@ -19,7 +19,11 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from hotel_cancellation import __version__
-from hotel_cancellation.contracts import CATEGORICAL_FEATURES, FEATURES
+from hotel_cancellation.contracts import (
+    CATEGORICAL_FEATURES,
+    FEATURES,
+    arrival_date_problem,
+)
 from hotel_cancellation.decision import (
     expected_intervention_value,
     recommendation,
@@ -55,7 +59,7 @@ Month = Literal[
 
 
 class Booking(BaseModel):
-    """The explicit 21-feature booking contract, known before the outcome."""
+    """The explicit 20-feature booking contract, known before the outcome."""
 
     model_config = ConfigDict(
         extra="forbid",
@@ -112,6 +116,11 @@ class Booking(BaseModel):
             raise ValueError("At least one guest is required")
         if self.stays_in_weekend_nights + self.stays_in_week_nights <= 0:
             raise ValueError("At least one stay night is required")
+        problem = arrival_date_problem(
+            self.arrival_date_month, self.arrival_date_day_of_month, self.arrival_date_week_number
+        )
+        if problem:
+            raise ValueError(problem)
         return self
 
 
