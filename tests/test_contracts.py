@@ -3,7 +3,12 @@
 import unittest
 from datetime import date
 
-from hotel_cancellation.contracts import MONTHS, arrival_date_problem, arrival_weeks
+from hotel_cancellation.contracts import (
+    MONTHS,
+    arrival_date_problem,
+    arrival_weeks,
+    days_in_month,
+)
 
 
 class ArrivalDateTests(unittest.TestCase):
@@ -11,6 +16,12 @@ class ArrivalDateTests(unittest.TestCase):
         self.assertEqual(arrival_date_problem("February", 31, 6), "February has no day 31")
         self.assertIsNotNone(arrival_date_problem("April", 31, 18))
         self.assertIsNone(arrival_date_problem("February", 29, 9))
+
+    def test_the_form_offers_exactly_the_days_the_check_accepts(self):
+        self.assertEqual([days_in_month(m) for m in MONTHS], [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
+        for month in MONTHS:
+            for day in range(1, 32):
+                self.assertEqual(bool(arrival_weeks(month, day)), day <= days_in_month(month), (month, day))
 
     def test_week_must_fit_the_date(self):
         self.assertEqual(arrival_weeks("May", 15), {20, 21})
