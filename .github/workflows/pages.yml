@@ -1,0 +1,44 @@
+# Publishes the static demo in site/ to GitHub Pages. Needs Settings > Pages > Source: "GitHub Actions".
+# Until that is set the job says so and stops, without failing.
+name: Deploy demo page
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: pages
+        name: Check that Pages is on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type | grep -qx workflow; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo '::warning::Set Settings > Pages > Source to "GitHub Actions", then run this workflow again'
+          fi
+      - if: steps.pages.outputs.on == 'true'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - if: steps.pages.outputs.on == 'true'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - if: steps.pages.outputs.on == 'true'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+      - if: steps.pages.outputs.on == 'true'
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

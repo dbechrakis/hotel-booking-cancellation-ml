@@ -206,3 +206,9 @@ Run once with `scripts/overbooking_backtest.py` on the design fixed above (desig
 - **Drift.** `scripts/truncation_check.py` shows that the lead-time drift after the cutoff is what cutting any year at 31 August produces. The README claimed that the monitor "would have caught the drift", without that. It now says both.
 - The model, the threshold, the calibrator and the recorded metrics did not change.
 - `contracts.py` was described as a 21-feature contract in two places. It has 20 since `country` was removed.
+
+## A demo page that needs no server — 2026-12-22
+
+- `site/` scores a booking in the browser. `scripts/export_web_model.py` writes the coefficients, the calibrator and the threshold table from the deployed artifact, and `site/score.js` repeats the scoring rule.
+- `tests/test_web_model.py` fails when the exported file is not the current model. It also scores 500 random bookings with Node and with the package: risk scores agree to 1e-12 and probabilities to 1e-9.
+- The threshold simulator on the page uses only the evaluation bookings, those after the threshold and the calibrator were fitted. Its figures at the review threshold are therefore the 45%, 66% and 43% in the README. The simulator in the Streamlit app uses the whole holdout and shows higher recall.
