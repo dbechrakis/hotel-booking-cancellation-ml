@@ -216,7 +216,7 @@ hotel-booking-cancellation-ml/
 │   ├── cancellation_calibrator.joblib # Isotonic calibrator (probability)
 │   └── model_metadata.json           # Contract, metrics, defaults, hashes
 ├── src/hotel_cancellation/
-│   ├── contracts.py                  # Explicit 21-feature contract
+│   ├── contracts.py                  # Explicit 20-feature contract
 │   ├── data.py                       # Matured chronological split
 │   ├── model.py                      # Training/inference/explanations
 │   ├── calibration.py                # Reliability, ECE, Brier diagnostics
@@ -232,6 +232,7 @@ hotel-booking-cancellation-ml/
 │   ├── train_decision_artifacts.py   # Reproducible export
 │   ├── track_experiments.py          # MLflow comparison + model registry
 │   ├── monitoring_replay.py          # Weekly drift replay with hindsight outcomes
+│   ├── truncation_check.py           # How much of that drift is the dataset ending
 │   ├── overbooking_counts.py         # Capacity, gate counts and constrained nights
 │   └── overbooking_backtest.py       # Overbooking study (make overbooking)
 ├── tests/                             # Decision, artifact and API tests
@@ -322,7 +323,7 @@ curl -X POST localhost:8000/predict -H 'content-type: application/json' -d '{
 Contract enforcement:
 
 - Unknown fields are rejected with `422`. Sending a post-outcome field such as `reservation_status` cannot silently leak into a score.
-- Ranges, months, guests and stay nights are validated before scoring.
+- Ranges, months, guests and stay nights are validated before scoring. A day the month does not have (31 February) and a week number that does not fit the date are rejected.
 - A categorical value never seen in training is scored, because the encoder ignores it. The response lists it in `unseen_categories` so the caller knows the score used less information.
 - Every response carries `model_version` and an `X-Process-Time-Ms` header.
 - The threshold and `policy_threshold` apply to `risk_score`; risk bands and expected value use the calibrated `cancellation_probability`.
@@ -347,6 +348,24 @@ Outcomes arrive only after a booking's stay, so the live service cannot measure 
 - **What following the action would have done** ([`scripts/action_replay.py`](scripts/action_replay.py), rule fixed in [`VALIDATION.md`](VALIDATION.md) before the run). When the rolling PSI is at alert for two weeks in a row, re-set the threshold to 80% recall on the latest 2,000 bookings whose stay had ended, at most every four weeks. Over the same 27 weeks this re-set the threshold six times and skipped two (too few matured cancellations). Mean weekly recall rose from **65.4% to 86.7%** and the weeks below 80% fell from 27 to 7. **It did so by flagging far more bookings**: the mean flagged share rose from 44% to 73% and precision fell from 42.0% to 34.4%. Bookings whose stay has ended are short stays, so the pool does not look like the week the threshold then serves, and the first re-set overshoots (recall above 90% for six weeks). A usable rule would need a cap on the flagged share. [Weekly table](outputs/monitoring/action_replay.csv)
 
 [Weekly table](outputs/monitoring/weekly_replay.csv) · [summary](outputs/monitoring/summary.json)
+
+### How much of the drift is the dataset ending
+
+The dataset stops at arrivals on 31 August 2017. A booking made in July 2017 for October 2017 is not in it, so the later the booking week, the shorter the lead times that can appear. [`scripts/truncation_check.py`](scripts/truncation_check.py) cuts the bookings of 2016 at the same day of the year to see what the cut does on its own:
+
+| Booked in | Mean lead time, 2017 | 2016, cut at 31 August | 2016, complete | Lead-time PSI, 2017 | 2016, cut | 2016, complete |
+|---|---:|---:|---:|---:|---:|---:|
+| January | 85 | 85 | 112 | 0.80 | 0.80 | 0.07 |
+| March | 62 | 58 | 106 | 1.52 | 1.58 | 0.11 |
+| May | 35 | 34 | 102 | 2.60 | 2.62 | 0.13 |
+| July | 18 | 19 | 93 | 4.24 | 4.12 | 0.21 |
+
+- **The lead-time shift is the cut.** The same cut on 2016 gives almost the same PSI, and the complete 2016 shows little shift. It does not mean that guests changed how early they book.
+- **Part of the non-refundable drop is the cut too**, because those bookings are made 213 days ahead on average.
+- **The weaker ranking is not only the cut.** On the 8,184 later bookings whose lead times are fully visible (booked by 30 April, up to 120 days ahead) ROC-AUC is 0.713, against 0.703 on all later bookings.
+- A live service would see every booking on the day it is made, so this kind of drift would not appear there. The replay shows that the monitor reacts to a shift. It does not show how often a real one would happen.
+
+[Result](outputs/monitoring/truncation_check.json)
 
 ## Model interpretation and limitations
 

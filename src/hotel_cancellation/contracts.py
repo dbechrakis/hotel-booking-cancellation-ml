@@ -1,5 +1,7 @@
 """Stable feature and data contracts for training and inference."""
 
+from datetime import date
+
 NUMERIC_FEATURES = [
     "lead_time",
     "arrival_date_week_number",
@@ -71,3 +73,38 @@ EXCLUDED_LEAKAGE_FIELDS = {
     "total_of_special_requests",
     "required_car_parking_spaces",
 }
+
+MONTHS = ("January", "February", "March", "April", "May", "June",
+          "July", "August", "September", "October", "November", "December")
+
+
+def arrival_weeks(month: str, day: int) -> set[int]:
+    """The week numbers this arrival date can have in the source data. Empty if the month has no such day.
+
+    The dataset counts 1 January as week 1 and starts each week on Sunday (all 119,390 rows follow this). The booking
+    carries no year, so every calendar year is allowed: one leap year and one common year for each weekday of 1 January.
+    """
+    weeks = set()
+    for year in range(2000, 2028):
+        try:
+            arrival = date(year, MONTHS.index(month) + 1, day)
+        except ValueError:
+            continue
+        first = date(year, 1, 1)
+        days_since_sunday = (first.weekday() + 1) % 7
+        weeks.add(((arrival - first).days + days_since_sunday) // 7 + 1)
+    return weeks
+
+
+def arrival_date_problem(month: str, day: int, week: int) -> str | None:
+    """Why a month, day and week number cannot belong together, or None when they can.
+
+    One week of slack is allowed, because callers may use another week convention, such as ISO.
+    """
+    weeks = arrival_weeks(month, day)
+    if not weeks:
+        return f"{month} has no day {day}"
+    low, high = min(weeks), max(weeks)
+    if not low - 1 <= week <= high + 1:
+        return f"{day} {month} falls in week {low} or {high}, not week {week} (1 January is in week 1, weeks start on Sunday)"
+    return None

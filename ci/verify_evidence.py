@@ -53,6 +53,15 @@ assert summary['weeks_below_target_recall']==sum(float(r['realised_recall'])<0.8
 assert set(metadata['monitoring_reference'])>={'bin_edges','bin_shares','flagged_share'}
 close(sum(metadata['monitoring_reference']['bin_shares']),1)
 
+cut=json.loads((ROOT/'outputs/monitoring/truncation_check.json').read_text())
+details=(ROOT/'DETAILS.md').read_text()
+for name,m in [('January','1'),('March','3'),('May','5'),('July','7')]:
+    c=[cut['by_booking_month'][m][k] for k in ('2017','2016_cut_at_31_august','2016_complete')]
+    row='| '+name+' | '+' | '.join('%.0f'%x['mean_lead_time'] for x in c)+' | '+' | '.join('%.2f'%x['lead_time_psi'] for x in c)+' |'
+    assert row in details,row
+assert 'ROC-AUC is %.3f, against %.3f'%(cut['roc_auc_fully_visible'],cut['roc_auc_later_bookings']) in details
+assert format(cut['fully_visible_bookings'],',')+' later bookings' in details
+
 ob=json.loads((ROOT/'outputs/overbooking/summary.json').read_text())
 counts=json.loads((ROOT/'outputs/overbooking/counts.json').read_text())
 assert counts['source_sha256']==metadata['source_sha256'] and counts['gate_passed'] and counts['evaluation_nights']==ob['evaluation_nights']
