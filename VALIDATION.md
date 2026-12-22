@@ -202,7 +202,7 @@ Run once with `scripts/overbooking_backtest.py` on the design fixed above (desig
 ## Impossible arrival dates, and what the end of the dataset does to the drift — 2026-12-22
 
 - **Dates.** The API accepted 31 February, and a week number that has nothing to do with the date. Both are now refused with 422. All 119,390 rows of the source follow one rule (1 January is in week 1, weeks start on Sunday) and none is refused. One week of slack is allowed for callers with another convention.
-- **The app** asked for the week separately from the date, and its opening example was 16 October in week 34. The week now comes from the date. For that example the calibrated probability moves from 45% to 26%, so the mismatch did matter. The screenshot in the README was retaken from the corrected app.
+- **The app** asked for the week separately from the date, and its opening example was 16 October in week 34. The week now comes from the date, and the day field offers only the days the chosen month has. For that example the calibrated probability moves from 45% to 26%, so the mismatch did matter. The screenshot in the README was retaken from the corrected app.
 - **Drift.** `scripts/truncation_check.py` shows that the lead-time drift after the cutoff is what cutting any year at 31 August produces. The README claimed that the monitor "would have caught the drift", without that. It now says both.
 - The model, the threshold, the calibrator and the recorded metrics did not change.
 - `contracts.py` was described as a 21-feature contract in two places. It has 20 since `country` was removed.
