@@ -4,11 +4,11 @@
 
 **Which bookings should a hotel contact before they cancel?** A calibrated cancellation model, served as a live API, with a simulator that turns risk scores into a contact plan a team can actually staff.
 
-**[Try the live app](https://dbechrakis-hotel-cancellation.streamlit.app/)** · [Live API](https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs) · [Business analysis case](docs/business-analysis-case.md) · [Validation](VALIDATION.md)
+**[Try it in your browser](https://dbechrakis.github.io/hotel-booking-cancellation-ml/)** · [Full app](https://dbechrakis-hotel-cancellation.streamlit.app/) · [Live API](https://hotel-cancellation-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs) · [Business analysis case](docs/business-analysis-case.md) · [Validation](VALIDATION.md)
 
-![The live app scoring a booking and showing what pushed the score up or down](docs/live-app-scoring.jpg)
+[![The demo page: a booking form, a 37% chance of cancelling, and 7 of 20 doors lit](site/preview.png)](https://dbechrakis.github.io/hotel-booking-cancellation-ml/)
 
-The live app runs on free hosting and sleeps when nobody uses it. If it shows a wake-up button, press it and allow about a minute.
+The page runs the deployed model in the browser, so it never sleeps. A test holds it to the same scores as the Python package. The full app adds the model evidence and the room-limit study. It is on free hosting, so it may show a wake-up button and need about a minute.
 
 ## Results
 
@@ -32,7 +32,7 @@ flowchart LR
     E --> F
 ```
 
-The app has three views: score one booking with its main drivers, simulate thresholds against workload and recall, and inspect the model evidence.
+The full app has four views: score one booking with its main drivers, simulate thresholds against workload and recall, inspect the model evidence, and read the room-limit study. The page has the first two.
 
 ## In production
 
