@@ -212,3 +212,7 @@ Run once with `scripts/overbooking_backtest.py` on the design fixed above (desig
 - `site/` scores a booking in the browser. `scripts/export_web_model.py` writes the coefficients, the calibrator and the threshold table from the deployed artifact, and `site/score.js` repeats the scoring rule.
 - `tests/test_web_model.py` fails when the exported file is not the current model. It also scores 500 random bookings with Node and with the package: risk scores agree to 1e-12 and probabilities to 1e-9.
 - The threshold simulator on the page uses only the evaluation bookings, those after the threshold and the calibrator were fitted. Its figures at the review threshold are therefore the 45%, 66% and 43% in the README. The simulator in the Streamlit app uses the whole holdout and shows higher recall.
+
+## Author names in the commit history — 2026-12-23
+
+The author names in the history of `main` were cleaned on this day, so every commit id from the first changed commit on is new. The files, the order and the dates of every commit are the same, which was checked commit by commit before the change. Commit ids quoted in this repository are the original ones, up to `8458d1f`. They still open on GitHub through the pull requests, which also keep the original push times.
