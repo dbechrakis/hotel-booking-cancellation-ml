@@ -1,9 +1,13 @@
 """Interactive cancellation-risk and threshold decision application."""
 
+import sys
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+
+# app/requirements.txt does not install the package, so it is read from src/.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from hotel_cancellation.contracts import FEATURES, arrival_weeks, days_in_month
 from hotel_cancellation.decision import (
