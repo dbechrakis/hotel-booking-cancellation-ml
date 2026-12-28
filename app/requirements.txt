@@ -1,6 +1,7 @@
 # Lean deployment environment for app/streamlit_app.py.
 # The root requirements.txt also includes research/notebook dependencies.
--e .
+# The package itself is not listed: Dependabot reads "-e ." as app/, where there is no
+# package, and its security updates for this file fail. The app adds src/ to the path.
 pandas==2.2.3
 numpy==2.3.5
 scikit-learn==1.8.0
